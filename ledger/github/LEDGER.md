@@ -1,5 +1,5 @@
 # Ledger de picks — workflow de GitHub
-_Actualizado: 2026-12-01 20:49 UTC · un pick por partido y mercado (primer snapshot del modelo, con la línea de DraftKings del NBA Odds Tracker (o de ESPN si el partido no está en el tracker) en ese momento)._
+_Actualizado: 2026-12-01 22:56 UTC · un pick por partido y mercado (primer snapshot del modelo, con la línea de DraftKings del NBA Odds Tracker (o de ESPN si el partido no está en el tracker) en ese momento)._
 
 Generado por el workflow *Ejecutar modelo* (modelo sin mezcla). El cierre y el movimiento a favor / en contra se toman al liquidar de la misma fuente que la línea del pick. Ledger de la PC local: [../LEDGER.md](../LEDGER.md)
 
@@ -46,29 +46,29 @@ _% hacia el modelo = picks en que la línea se movió a favor ÷ picks con movim
 | Fecha | Partido | Mercado | Pick | Línea pick | Cierre | Mercado vs modelo | CLV | Alertas | % público en pick | Resultado | Unidades |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-12-01 | MIN @ POR | ML | MIN ML | 43.8% | — | … pendiente | — | — | 22 | pendiente | — |
-| 2026-12-01 | MIN @ POR | Spread | MIN +3.5 | +3.5 | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-01 | MIN @ POR | Total | Under 221.5 | 221.5 | — | … pendiente | — | — | — | pendiente | — |
+| 2026-12-01 | MIN @ POR | Spread | MIN +3.5 | +3.5 | — | … pendiente | — | — | 32 | pendiente | — |
+| 2026-12-01 | MIN @ POR | Total | Under 221.5 | 221.5 | — | … pendiente | — | — | 22 | pendiente | — |
 | 2026-12-01 | UTAH @ GS | ML | GS ML | 61.7% | — | … pendiente | — | — | 84 | pendiente | — |
-| 2026-12-01 | UTAH @ GS | Spread | GS -4.5 | -4.5 | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-01 | UTAH @ GS | Total | Over 215.5 | 215.5 | — | … pendiente | — | — | — | pendiente | — |
+| 2026-12-01 | UTAH @ GS | Spread | GS -4.5 | -4.5 | — | … pendiente | — | — | 63 | pendiente | — |
+| 2026-12-01 | UTAH @ GS | Total | Over 215.5 | 215.5 | — | … pendiente | — | — | 23 | pendiente | — |
 | 2026-12-01 | LAC @ PHX | ML | LAC ML | 32.8% | — | … pendiente | — | — | 13 | pendiente | — |
 | 2026-12-01 | LAC @ PHX | Spread | LAC +6.5 | +6.5 | — | … pendiente | — | — | 27 | pendiente | — |
 | 2026-12-01 | LAC @ PHX | Total | Under 221.5 | 221.5 | — | … pendiente | — | — | 22 | pendiente | — |
-| 2026-12-01 | TOR @ HOU | ML | TOR ML | 33.2% | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-01 | TOR @ HOU | Spread | HOU -6.5 | -6.5 | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-01 | TOR @ HOU | Total | Over 214.5 | 214.5 | — | … pendiente | — | — | — | pendiente | — |
+| 2026-12-01 | TOR @ HOU | ML | TOR ML | 33.2% | — | … pendiente | — | — | 8 | pendiente | — |
+| 2026-12-01 | TOR @ HOU | Spread | HOU -6.5 | -6.5 | — | … pendiente | — | — | 79 | pendiente | — |
+| 2026-12-01 | TOR @ HOU | Total | Over 214.5 | 214.5 | — | … pendiente | — | — | 80 | pendiente | — |
 | 2026-12-01 | NY @ CHI | ML | CHI ML | 27.7% | — | … pendiente | — | — | 16 | pendiente | — |
-| 2026-12-01 | NY @ CHI | Spread | CHI +7.5 | +7.5 | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-01 | NY @ CHI | Total | Over 220.5 | 220.5 | — | … pendiente | — | — | — | pendiente | — |
+| 2026-12-01 | NY @ CHI | Spread | CHI +7.5 | +7.5 | — | … pendiente | — | — | 47 | pendiente | — |
+| 2026-12-01 | NY @ CHI | Total | Over 220.5 | 220.5 | — | … pendiente | — | — | 75 | pendiente | — |
 | 2026-12-01 | ATL @ MIA | ML | MIA ML | 54.3% | — | … pendiente | — | — | 81 | pendiente | — |
 | 2026-12-01 | ATL @ MIA | Spread | MIA -2.5 | -2.5 | — | … pendiente | — | — | 61 | pendiente | — |
-| 2026-12-01 | ATL @ MIA | Total | Under 236.5 | 236.5 | — | … pendiente | — | — | — | pendiente | — |
+| 2026-12-01 | ATL @ MIA | Total | Under 236.5 | 236.5 | — | … pendiente | — | — | 45 | pendiente | — |
 | 2026-12-01 | IND @ CLE | ML | CLE ML | 58.8% | — | … pendiente | — | — | 84 | pendiente | — |
 | 2026-12-01 | IND @ CLE | Spread | CLE -3.5 | -3.5 | — | … pendiente | — | — | 76 | pendiente | — |
 | 2026-12-01 | IND @ CLE | Total | Under 236.5 | 236.5 | — | … pendiente | — | — | 76 | pendiente | — |
 | 2026-12-01 | MEM @ PHI | ML | MEM ML | 33.8% | — | … pendiente | — | — | 12 | pendiente | — |
 | 2026-12-01 | MEM @ PHI | Spread | MEM +5.5 | +5.5 | — | … pendiente | — | — | 31 | pendiente | — |
-| 2026-12-01 | MEM @ PHI | Total | Over 228.5 | 228.5 | — | … pendiente | — | — | — | pendiente | — |
+| 2026-12-01 | MEM @ PHI | Total | Over 228.5 | 228.5 | — | … pendiente | — | — | 65 | pendiente | — |
 | 2026-11-30 | NO @ SAC | ML | SAC ML | 43.7% | — | … pendiente | — | — | 21 | pendiente | — |
 | 2026-11-30 | NO @ SAC | Spread | SAC +2.5 | +2.5 | — | … pendiente | — | — | 22 | pendiente | — |
 | 2026-11-30 | NO @ SAC | Total | Under 227.5 | 227.5 | — | … pendiente | — | — | 37 | pendiente | — |
