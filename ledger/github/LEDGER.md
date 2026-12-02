@@ -1,5 +1,5 @@
 # Ledger de picks — workflow de GitHub
-_Actualizado: 2026-12-02 10:36 UTC · un pick por partido y mercado (primer snapshot del modelo, con la línea de DraftKings del NBA Odds Tracker (o de ESPN si el partido no está en el tracker) en ese momento)._
+_Actualizado: 2026-12-02 17:25 UTC · un pick por partido y mercado (primer snapshot del modelo, con la línea de DraftKings del NBA Odds Tracker (o de ESPN si el partido no está en el tracker) en ese momento)._
 
 Generado por el workflow *Ejecutar modelo* (modelo sin mezcla). El cierre y el movimiento a favor / en contra se toman al liquidar de la misma fuente que la línea del pick. Ledger de la PC local: [../LEDGER.md](../LEDGER.md)
 
@@ -9,25 +9,25 @@ Generado por el workflow *Ejecutar modelo* (modelo sin mezcla). El cierre y el m
 
 | Grupo | Valor | Picks | Calificados | Récord | WR | Unidades | ROI | CLV medio |
 |---|---|---|---|---|---|---|---|---|
-| GENERAL | todos | 837 | 828 | 381-447-0 | 46.0% | -82.52 | -10.0% | +0.016 |
-| mercado | ml | 279 | 276 | 107-169-0 | 38.8% | -53.72 | -19.5% | +0.002 |
-| mercado | spread | 279 | 276 | 130-146-0 | 47.1% | -27.84 | -10.1% | +0.000 |
-| mercado | total | 279 | 276 | 144-132-0 | 52.2% | -0.97 | -0.3% | +0.045 |
+| GENERAL | todos | 861 | 828 | 381-447-0 | 46.0% | -82.52 | -10.0% | +0.016 |
+| mercado | ml | 287 | 276 | 107-169-0 | 38.8% | -53.72 | -19.5% | +0.002 |
+| mercado | spread | 287 | 276 | 130-146-0 | 47.1% | -27.84 | -10.1% | +0.000 |
+| mercado | total | 287 | 276 | 144-132-0 | 52.2% | -0.97 | -0.3% | +0.045 |
 | movimiento | a favor | 251 | 251 | 133-118-0 | 53.0% | +18.47 | +7.4% | +0.942 |
 | movimiento | en contra | 226 | 226 | 92-134-0 | 40.7% | -40.20 | -17.8% | -0.992 |
-| movimiento | pendiente | 48 | 39 | 18-21-0 | 46.2% | -5.86 | -15.0% | — |
+| movimiento | pendiente | 72 | 39 | 18-21-0 | 46.2% | -5.86 | -15.0% | — |
 | movimiento | sin movimiento | 312 | 312 | 138-174-0 | 44.2% | -54.93 | -17.6% | +0.000 |
 | mercado × movimiento | ml · a favor | 103 | 103 | 46-57-0 | 44.7% | +1.52 | +1.5% | +0.025 |
 | mercado × movimiento | ml · en contra | 87 | 87 | 25-62-0 | 28.7% | -29.81 | -34.3% | -0.024 |
-| mercado × movimiento | ml · pendiente | 17 | 14 | 8-6-0 | 57.1% | -0.05 | -0.3% | — |
+| mercado × movimiento | ml · pendiente | 25 | 14 | 8-6-0 | 57.1% | -0.05 | -0.3% | — |
 | mercado × movimiento | ml · sin movimiento | 72 | 72 | 28-44-0 | 38.9% | -25.39 | -35.3% | +0.000 |
 | mercado × movimiento | spread · a favor | 54 | 54 | 30-24-0 | 55.6% | +2.51 | +4.7% | +1.611 |
 | mercado × movimiento | spread · en contra | 60 | 60 | 27-33-0 | 45.0% | -8.22 | -13.7% | -1.450 |
-| mercado × movimiento | spread · pendiente | 17 | 14 | 6-8-0 | 42.9% | -2.46 | -17.6% | — |
+| mercado × movimiento | spread · pendiente | 25 | 14 | 6-8-0 | 42.9% | -2.46 | -17.6% | — |
 | mercado × movimiento | spread · sin movimiento | 148 | 148 | 67-81-0 | 45.3% | -19.66 | -13.3% | +0.000 |
 | mercado × movimiento | total · a favor | 94 | 94 | 57-37-0 | 60.6% | +14.43 | +15.4% | +1.564 |
 | mercado × movimiento | total · en contra | 79 | 79 | 40-39-0 | 50.6% | -2.17 | -2.7% | -1.709 |
-| mercado × movimiento | total · pendiente | 14 | 11 | 4-7-0 | 36.4% | -3.35 | -30.4% | — |
+| mercado × movimiento | total · pendiente | 22 | 11 | 4-7-0 | 36.4% | -3.35 | -30.4% | — |
 | mercado × movimiento | total · sin movimiento | 92 | 92 | 43-49-0 | 46.7% | -9.88 | -10.7% | +0.000 |
 
 ## CLV y movimiento del mercado hacia el modelo
@@ -45,15 +45,39 @@ _% hacia el modelo = picks en que la línea se movió a favor ÷ picks con movim
 
 | Fecha | Partido | Mercado | Pick | Línea pick | Cierre | Mercado vs modelo | CLV | Alertas | % público en pick | Resultado | Unidades |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-02 | BKN @ OKC | ML | OKC ML | 80.3% | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-02 | BKN @ OKC | Spread | OKC -11.5 | -11.5 | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-02 | BKN @ OKC | Total | Over 222.5 | 222.5 | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-02 | ORL @ DAL | ML | DAL ML | 50.0% | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-02 | ORL @ DAL | Spread | DAL +1.5 | +1.5 | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-02 | ORL @ DAL | Total | Over 220.5 | 220.5 | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-02 | CHA @ BOS | ML | CHA ML | 17.3% | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-02 | CHA @ BOS | Spread | CHA +13.5 | +13.5 | — | … pendiente | — | — | — | pendiente | — |
-| 2026-12-02 | CHA @ BOS | Total | Over 205.5 | 205.5 | — | … pendiente | — | — | — | pendiente | — |
+| 2026-12-02 | MIN @ LAC | ML | MIN ML | 65.7% | — | … pendiente | — | — | 81 | pendiente | — |
+| 2026-12-02 | MIN @ LAC | Spread | MIN -5.5 | -5.5 | — | … pendiente | — | — | 64 | pendiente | — |
+| 2026-12-02 | MIN @ LAC | Total | Under 214.5 | 214.5 | — | … pendiente | — | — | 19 | pendiente | — |
+| 2026-12-02 | SAC @ PHX | ML | SAC ML | 22.9% | — | … pendiente | — | — | 12 | pendiente | — |
+| 2026-12-02 | SAC @ PHX | Spread | PHX -9.5 | -9.5 | — | … pendiente | — | — | 47 | pendiente | — |
+| 2026-12-02 | SAC @ PHX | Total | Over 221.5 | 221.5 | — | … pendiente | — | — | 51 | pendiente | — |
+| 2026-12-02 | IND @ ATL | ML | IND ML | 34.3% | — | … pendiente | — | — | 31 | pendiente | — |
+| 2026-12-02 | IND @ ATL | Spread | ATL -5.5 | -5.5 | — | … pendiente | — | — | 37 | pendiente | — |
+| 2026-12-02 | IND @ ATL | Total | Under 227.5 | 227.5 | — | … pendiente | — | — | 58 | pendiente | — |
+| 2026-12-02 | LAL @ NO | ML | NO ML | 24.1% | — | … pendiente | — | — | 8 | pendiente | — |
+| 2026-12-02 | LAL @ NO | Spread | NO +9.5 | +9.5 | — | … pendiente | — | — | 37 | pendiente | — |
+| 2026-12-02 | LAL @ NO | Total | Under 229.5 | 229.5 | — | … pendiente | — | — | 55 | pendiente | — |
+| 2026-12-02 | NY @ MIL | ML | NY ML | 71.0% | — | … pendiente | — | — | 84 | pendiente | — |
+| 2026-12-02 | NY @ MIL | Spread | NY -7.5 | -7.5 | — | … pendiente | — | — | 47 | pendiente | — |
+| 2026-12-02 | NY @ MIL | Total | Over 220.5 | 220.5 | — | … pendiente | — | — | 72 | pendiente | — |
+| 2026-12-02 | TOR @ SA | ML | TOR ML | 15.9% | — | … pendiente | — | — | 11 | pendiente | — |
+| 2026-12-02 | TOR @ SA | Spread | TOR +13.5 | +13.5 | — | … pendiente | — | — | 65 | pendiente | — |
+| 2026-12-02 | TOR @ SA | Total | Over 215.5 | 215.5 | — | … pendiente | — | — | 88 | pendiente | — |
+| 2026-12-02 | BKN @ OKC | ML | OKC ML | 80.3% | — | … pendiente | — | — | 88 | pendiente | — |
+| 2026-12-02 | BKN @ OKC | Spread | OKC -11.5 | -11.5 | — | … pendiente | — | — | 44 | pendiente | — |
+| 2026-12-02 | BKN @ OKC | Total | Over 222.5 | 222.5 | — | … pendiente | — | — | 67 | pendiente | — |
+| 2026-12-02 | ORL @ DAL | ML | DAL ML | 50.0% | — | … pendiente | — | — | 69 | pendiente | — |
+| 2026-12-02 | ORL @ DAL | Spread | DAL +1.5 | +1.5 | — | … pendiente | — | — | 68 | pendiente | — |
+| 2026-12-02 | ORL @ DAL | Total | Over 220.5 | 220.5 | — | … pendiente | — | — | 74 | pendiente | — |
+| 2026-12-02 | CHA @ BOS | ML | CHA ML | 17.3% | — | … pendiente | — | — | 9 | pendiente | — |
+| 2026-12-02 | CHA @ BOS | Spread | CHA +13.5 | +13.5 | — | … pendiente | — | — | 41 | pendiente | — |
+| 2026-12-02 | CHA @ BOS | Total | Over 205.5 | 205.5 | — | … pendiente | — | — | 86 | pendiente | — |
+| 2026-12-02 | DEN @ PHI | ML | PHI ML | 32.5% | — | … pendiente | — | — | 61 | pendiente | — |
+| 2026-12-02 | DEN @ PHI | Spread | PHI +6.5 | +6.5 | — | … pendiente | — | — | 78 | pendiente | — |
+| 2026-12-02 | DEN @ PHI | Total | Under 227.5 | 227.5 | — | … pendiente | — | — | 47 | pendiente | — |
+| 2026-12-02 | MEM @ DET | ML | MEM ML | 31.5% | — | … pendiente | — | — | 28 | pendiente | — |
+| 2026-12-02 | MEM @ DET | Spread | MEM +6.5 | +6.5 | — | … pendiente | — | — | 69 | pendiente | — |
+| 2026-12-02 | MEM @ DET | Total | Over 216.5 | 216.5 | — | … pendiente | — | — | 74 | pendiente | — |
 | 2026-12-01 | MIN @ POR | ML | MIN ML | 43.8% | 44.9% | ▲ a favor | +1.02 | — | 25 | ✅ W | +1.19 |
 | 2026-12-01 | MIN @ POR | Spread | MIN +3.5 | +3.5 | +2.5 | ▲ a favor | +1.00 | RLM | 32 | ✅ W | +0.91 |
 | 2026-12-01 | MIN @ POR | Total | Under 221.5 | 221.5 | 217.5 | ▲ a favor | +4.00 | RLM | 22 | ✅ W | +0.87 |
