@@ -93,8 +93,10 @@ class TeamStrengthKalman:
 
     def update_game(self, home: str, away: str, home_pts: float, away_pts: float,
                     home_poss: float, away_poss: float, injury_home: bool = False,
-                    injury_away: bool = False, r_scale: float = 1.0, update_mu: bool = True) -> None:
+                    injury_away: bool = False, r_scale: float = 1.0, update_mu: bool = True,
+                    neutral: bool = False) -> None:
         sh, sa = self._state(home), self._state(away)
+        hca = 0.0 if neutral else self.hca
         # Predicción: ruido de proceso (inflado si falta un titular clave).
         for st, inj in ((sh, injury_home), (sa, injury_away)):
             q = self.q_base * (self.cfg.injury_q_inflation if inj else 1.0)
@@ -102,8 +104,8 @@ class TeamStrengthKalman:
         m = np.concatenate([sh.mean, sa.mean])
         p = np.zeros((4, 4))
         p[:2, :2], p[2:, 2:] = sh.cov, sa.cov
-        y = np.array([100 * home_pts / home_poss - self.mu - self.hca / 2,
-                      100 * away_pts / away_poss - self.mu + self.hca / 2])
+        y = np.array([100 * home_pts / home_poss - self.mu - hca / 2,
+                      100 * away_pts / away_poss - self.mu + hca / 2])
         base_var = (self.cfg.obs_sd_per_poss * 100.0) ** 2
         r = np.diag([base_var / home_poss * self._r_inflation(sh.games),
                      base_var / away_poss * self._r_inflation(sa.games)]) * r_scale
@@ -127,6 +129,11 @@ class TeamStrengthKalman:
             "kf_net": float(st.mean[0] - st.mean[1]), "kf_league_mu": float(self.mu),
             "kf_games": st.games, "kf_regime": self.regime(st.games, self.cfg),
         }
+
+
+def _is_true(value: object) -> bool:
+    """True sólo para un booleano verdadero; NaN/None (dato faltante) cuentan como False."""
+    return bool(value) if pd.notna(value) else False
 
 
 def run_kalman(games: pd.DataFrame, team_sums: pd.DataFrame, cfg: KalmanConfig, decay: DecayConfig,
@@ -163,5 +170,6 @@ def run_kalman(games: pd.DataFrame, team_sums: pd.DataFrame, cfg: KalmanConfig, 
         playoff = getattr(g, "season_type", 2) == 3
         kf.update_game(g.home_team, g.away_team, h["pts"], a["pts"], max(h["poss"], 1), max(a["poss"], 1),
                        (g.game_id, g.home_team) in inj, (g.game_id, g.away_team) in inj,
-                       cfg.playoff_r_inflation if playoff else 1.0, update_mu=not playoff)
+                       cfg.playoff_r_inflation if playoff else 1.0, update_mu=not playoff,
+                       neutral=_is_true(getattr(g, "neutral_site", False)))
     return pd.DataFrame(rows), kf

@@ -48,9 +48,18 @@ def _decayed_weights(n: int, half_life: float) -> np.ndarray:
     return 0.5 ** (age / half_life)
 
 
+def neutral_game_ids(games: pd.DataFrame) -> set[str]:
+    """Partidos en cancha neutral (NBA Cup final, partidos internacionales): sin ventaja de local."""
+    if "neutral_site" not in games.columns:
+        return set()
+    return set(games.loc[games["neutral_site"].fillna(False).astype(bool), "game_id"])
+
+
 def game_table(features: pd.DataFrame, games: pd.DataFrame) -> pd.DataFrame:
-    """Una fila por partido jugado con predicción analítica SIN corregir (neutral) y resultado."""
-    f = features[features["target_margin"].notna() & features["target_poss"].notna()]
+    """Una fila por partido jugado con predicción analítica SIN corregir (neutral) y resultado.
+    Excluye los partidos en cancha neutral: no informan la ventaja de local."""
+    f = features[features["target_margin"].notna() & features["target_poss"].notna()
+                 & ~features["game_id"].isin(neutral_game_ids(games))]
     h = f[f["is_home"] == 1].set_index("game_id")
     a = f[f["is_home"] == 0].set_index("game_id")
     idx = h.index.intersection(a.index)

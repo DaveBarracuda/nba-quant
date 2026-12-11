@@ -14,7 +14,7 @@ from nba_quant.config import EngineConfig
 from nba_quant.logging_utils import get_logger
 from nba_quant.models.markov import (LEAGUE_SEGMENT_PROBS, STATES, PossessionMarkovEngine, SimulationResult,
                                      TeamProfile, build_matchup)
-from nba_quant.simulation.bias import BiasCalibrator, BiasState
+from nba_quant.simulation.bias import BiasCalibrator, BiasState, neutral_game_ids
 from nba_quant.simulation.blend import MarketBlender, shift_simulation
 from nba_quant.simulation.context import (DeepHistoricalPatternEngine, DynamicModifierEngine, Scenario,
                                           StatisticalCleansingLayer)
@@ -130,6 +130,7 @@ class SlateSimulator:
         self.f = features.reset_index() if "team" not in features.columns else features.copy()
         self.f["game_date"] = pd.to_datetime(self.f["game_date"])
         self.games = games.assign(game_date=pd.to_datetime(games["game_date"]))
+        self.neutral_ids = neutral_game_ids(self.games)
         self.odds = odds if odds is not None else pd.DataFrame()
         self.officials = officials if officials is not None else pd.DataFrame()
         box = player_box if player_box is not None else pd.DataFrame()
@@ -167,7 +168,8 @@ class SlateSimulator:
         opp = f[["game_id", "team", "strength_off", "strength_def"]].rename(
             columns={"team": "opponent", "strength_off": "opp_off", "strength_def": "opp_def"})
         f = f.merge(opp, on=["game_id", "opponent"], how="left")
-        hca = np.where(f["is_home"] == 1, 1, -1) * self.cfg.decay.home_court_pts_per100
+        hca = (np.where(f["is_home"] == 1, 1, -1) * self.cfg.decay.home_court_pts_per100
+               * ~f["game_id"].isin(self.neutral_ids).to_numpy())
         exp_margin = ((f["strength_off"] + f["opp_def"]) - (f["opp_off"] + f["strength_def"]) + hca) * f["pace"] / 100
         f["margin"] = f["target_margin"]
         f["residual"] = f["margin"] - exp_margin
@@ -373,7 +375,7 @@ class SlateSimulator:
         ph, pa = self.team_profile(rh), self.team_profile(ra)
         mu = float(rh.get("kf_league_mu", self.cfg.kalman.league_ortg_prior))
         bias = self.bias_state(date)
-        hca = bias.hca_per100
+        hca = 0.0 if game_id in self.neutral_ids else bias.hca_per100
         odds_tbl = self._first_odds() if odds_tbl is None else odds_tbl
         odds = odds_override
         if odds is None and (odds_tbl["game_id"] == game_id).any():
@@ -564,7 +566,8 @@ class SlateSimulator:
         for i, (rh, ra) in enumerate(pairs):
             b = self.bias_state(rh["game_date"])
             params = build_matchup(self.team_profile(rh), self.team_profile(ra), self._league_probs(rh["game_date"]),
-                                   float(rh["kf_league_mu"]), b.hca_per100,
+                                   float(rh["kf_league_mu"]),
+                                   0.0 if rh["game_id"] in self.neutral_ids else b.hca_per100,
                                    b.total_factor(self._season_type(rh["game_id"])))
             sim = eng.simulate(params, n_sims, seed=self.cfg.sim.seed + i)
             spread = spreads.get(rh["game_id"], np.nan)
