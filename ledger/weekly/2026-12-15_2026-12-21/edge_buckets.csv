@@ -1,9 +1,12 @@
 estrategia,tramo,todas,a favor + sin mov.,a favor,sin movimiento,en contra
 spread,1-2 pts,0-1-0 · 0% · -1.00u · -100%,—,—,—,—
-spread,TOTAL,0-1-0 · 0% · -1.00u · -100%,—,—,—,—
+spread,2-3 pts,1-0-0 · 100% · +0.96u · +96%,—,—,—,—
+spread,TOTAL,1-1-0 · 50% · -0.04u · -2%,—,—,—,—
+total,0-1 pts,0-1-0 · 0% · -1.00u · -100%,—,—,—,—
 total,1-2 pts,0-1-0 · 0% · -1.00u · -100%,—,—,—,—
-total,TOTAL,0-1-0 · 0% · -1.00u · -100%,—,—,—,—
-ml ganador,60-65 % P,1-0-0 · 100% · +0.52u · +52%,—,—,—,—
-ml ganador,TOTAL,1-0-0 · 100% · +0.52u · +52%,—,—,—,—
+total,TOTAL,0-2-0 · 0% · -2.00u · -100%,—,—,—,—
+ml ganador,60-65 % P,2-0-0 · 100% · +1.29u · +65%,—,—,—,—
+ml ganador,TOTAL,2-0-0 · 100% · +1.29u · +65%,—,—,—,—
 ml valor,0-2 pp,1-0-0 · 100% · +0.52u · +52%,—,—,—,—
-ml valor,TOTAL,1-0-0 · 100% · +0.52u · +52%,—,—,—,—
+ml valor,6-10 pp,1-0-0 · 100% · +0.78u · +78%,—,—,—,—
+ml valor,TOTAL,2-0-0 · 100% · +1.29u · +65%,—,—,—,—
