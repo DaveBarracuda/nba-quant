@@ -1,0 +1,5 @@
+game_id,day,matchup,strategy,pick,line,price,strength,category,clv,result,units,rank,top5,week_start,bucket
+401910115,2026-12-15,SA @ CLE,spread,SA -4.5,4.5,-115.0,1.7771299999999997,sin dato,,0.0,-1.0,1.0,True,2026-12-15,1-2 pts
+401910115,2026-12-15,SA @ CLE,total,Under 224.5,224.5,-112.0,1.5253700000000094,sin dato,,0.0,-1.0,1.0,True,2026-12-15,1-2 pts
+401910115,2026-12-15,SA @ CLE,ml ganador,SA ML,0.3664556015356235,-194.0,0.64568,sin dato,,1.0,0.5154639175257731,1.0,True,2026-12-15,60-65 % P
+401910115,2026-12-15,SA @ CLE,ml valor,SA ML,0.3664556015356235,-194.0,0.012135601535623486,sin dato,,1.0,0.5154639175257731,1.0,True,2026-12-15,0-2 pp
