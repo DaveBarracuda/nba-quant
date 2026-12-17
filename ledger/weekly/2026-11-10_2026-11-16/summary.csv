@@ -1,21 +1,21 @@
 estrategia,filtro,picks,récord,WR,unidades,ROI
 spread,todas,51,24-27-0,0.47058823529411764,-5.7568498400749535,-0.11287940862892065
-spread,a favor + sin mov.,6,4-2-0,0.6666666666666666,1.5030537117651457,0.2505089519608576
-spread,a favor,2,2-0-0,1.0,1.7392619479733817,0.8696309739866909
-spread,sin movimiento,4,2-2-0,0.5,-0.23620823620823606,-0.059052059052059014
-spread,en contra,2,2-0-0,1.0,1.763791763791764,0.881895881895882
+spread,a favor + sin mov.,0,0-0-0,,0.0,
+spread,a favor,0,0-0-0,,0.0,
+spread,sin movimiento,0,0-0-0,,0.0,
+spread,en contra,0,0-0-0,,0.0,
 total,todas,51,37-14-0,0.7254901960784313,19.52907392292712,0.3829230180966102
-total,a favor + sin mov.,7,5-2-0,0.7142857142857143,2.615800865800866,0.37368583797155225
-total,a favor,6,5-1-0,0.8333333333333334,3.615800865800866,0.6026334776334776
-total,sin movimiento,1,0-1-0,0.0,-1.0,-1.0
-total,en contra,1,0-1-0,0.0,-1.0,-1.0
+total,a favor + sin mov.,0,0-0-0,,0.0,
+total,a favor,0,0-0-0,,0.0,
+total,sin movimiento,0,0-0-0,,0.0,
+total,en contra,0,0-0-0,,0.0,
 ml ganador,todas,51,37-14-0,0.7254901960784313,2.7022879317935105,0.052986037878304124
-ml ganador,a favor + sin mov.,3,2-1-0,0.6666666666666666,0.7347826086956519,0.24492753623188399
-ml ganador,a favor,1,1-0-0,1.0,1.2999999999999998,1.2999999999999998
-ml ganador,sin movimiento,2,1-1-0,0.5,-0.5652173913043479,-0.28260869565217395
-ml ganador,en contra,5,4-1-0,0.8,1.7528538266004747,0.35057076532009496
+ml ganador,a favor + sin mov.,0,0-0-0,,0.0,
+ml ganador,a favor,0,0-0-0,,0.0,
+ml ganador,sin movimiento,0,0-0-0,,0.0,
+ml ganador,en contra,0,0-0-0,,0.0,
 ml valor,todas,51,21-30-0,0.4117647058823529,-10.334424253067276,-0.2026357696679858
-ml valor,a favor + sin mov.,6,3-3-0,0.5,4.71,0.785
-ml valor,a favor,4,2-2-0,0.5,2.3,0.575
-ml valor,sin movimiento,2,1-1-0,0.5,2.41,1.205
-ml valor,en contra,2,2-0-0,1.0,1.9842253521126763,0.9921126760563381
+ml valor,a favor + sin mov.,0,0-0-0,,0.0,
+ml valor,a favor,0,0-0-0,,0.0,
+ml valor,sin movimiento,0,0-0-0,,0.0,
+ml valor,en contra,0,0-0-0,,0.0,
