@@ -60,12 +60,14 @@ def build_features(cfg: EngineConfig, lake: DataLake, seasons: list[int] | None,
 
 def make_simulator(cfg: EngineConfig, feats: pd.DataFrame, pipe: NBAAdvancedFeaturePipeline,
                    odds: pd.DataFrame, officials: pd.DataFrame, extra_games: pd.DataFrame | None = None,
-                   injuries: pd.DataFrame | None = None) -> SlateSimulator:
-    """`injuries` (reporte de ESPN de hoy) ajusta sólo los partidos de `extra_games` (futuros)."""
+                   injuries: pd.DataFrame | None = None, rosters: pd.DataFrame | None = None) -> SlateSimulator:
+    """`injuries` (reporte de ESPN de hoy) y `rosters` (plantillas de hoy, para traspasos)
+    ajustan sólo los partidos de `extra_games` (futuros)."""
     games = pipe.games if extra_games is None else pd.concat([pipe.games, extra_games], ignore_index=True)
     teams, players = pd.DataFrame(), pd.DataFrame()
-    if injuries is not None and extra_games is not None and not extra_games.empty:
-        teams, players = build_absences(injuries, pipe.poss, pipe.player_box, pipe.games, extra_games)
+    has_inputs = injuries is not None or rosters is not None
+    if has_inputs and extra_games is not None and not extra_games.empty:
+        teams, players = build_absences(injuries, pipe.poss, pipe.player_box, pipe.games, extra_games, rosters)
         emit(render_absences(players))
     return SlateSimulator(cfg, feats, games, odds, officials, game_fouls(pipe.events), pipe.player_box,
                           absences=teams, absent_players=players)
@@ -89,7 +91,8 @@ def render_absences(players: pd.DataFrame) -> str:
         "Δ ataque propio": p["own_off_adj"].round(2), "Δ ataque rival": p["opp_off_adj"].round(2),
         "Δ neto": p["Δ neto"].round(2),
     }).sort_values("Δ neto")
-    return ("BAJAS QUE AJUSTAN LA PROYECCIÓN (pts/100; Δ neto ≈ puntos de margen perdidos por su equipo):\n"
+    return ("BAJAS QUE AJUSTAN LA PROYECCIÓN (incluye traspasos; pts/100; Δ neto ≈ puntos de margen "
+            "perdidos por su equipo, positivo = refuerzo):\n"
             + out.to_string(index=False))
 
 
@@ -149,7 +152,8 @@ def cmd_simulate(cfg: EngineConfig, args: argparse.Namespace) -> None:
     feats, pipe = build_features(cfg, lake, args.seasons, upcoming if not upcoming.empty else None)
     extra = upcoming.drop(columns=["officials"], errors="ignore") if not upcoming.empty else None
     injuries = layer.ingest_injuries() if extra is not None and not args.no_injuries else None
-    sim = make_simulator(cfg, feats, pipe, odds, officials, extra, injuries)
+    rosters = layer.ingest_rosters() if extra is not None and not args.no_roster_moves else None
+    sim = make_simulator(cfg, feats, pipe, odds, officials, extra, injuries, rosters)
     if args.blend:  # mezcla con el cierre ajustada con el backtest point-in-time de la historia
         sim.fit_blender()
     ids = args.game_ids or upcoming["game_id"].tolist()
@@ -314,6 +318,8 @@ def main(argv: list[str] | None = None) -> None:
                            help="guardar los picks en ledger/github/ (línea actual de ESPN)")
             q.add_argument("--no-injuries", action="store_true",
                            help="no ajustar por el reporte de lesiones de ESPN de hoy")
+            q.add_argument("--no-roster-moves", action="store_true",
+                           help="no ajustar por traspasos/cortes según la plantilla actual de ESPN")
         if name in ("backtest", "calibrate"):
             q.add_argument("--min-games", type=int, default=10)
         if name == "backtest":

@@ -102,45 +102,147 @@ def _team_rows(inj: pd.DataFrame, usage: pd.DataFrame, rapm: pd.DataFrame, repl:
     return rows
 
 
-def absence_impacts(injuries: pd.DataFrame, box: pd.DataFrame, rapm: pd.DataFrame, upcoming: pd.DataFrame,
-                    replacement: tuple[float, float] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _rapm_values(rapm: pd.DataFrame, player_id: str, repl: tuple[float, float]) -> tuple[float, float]:
+    if player_id in rapm.index:
+        return float(rapm.at[player_id, "o_rapm"]), float(rapm.at[player_id, "d_rapm"])
+    return repl
+
+
+def _season_box(box: pd.DataFrame, game: object) -> pd.DataFrame:
+    """Partidos de la temporada del partido: los cambios del verano ya están en el prior de plantilla."""
+    season = getattr(game, "season", None)
+    if "season" not in box.columns or season is None or pd.isna(season):
+        return box
+    return box[box["season"] == season]
+
+
+def _departed_rows(usage: pd.DataFrame, on_roster: set[str], new_team: dict[str, str], rapm: pd.DataFrame,
+                   repl: tuple[float, float], game_id: str, team: str) -> list[dict]:
+    """Jugadores de la rotación reciente que ya no están en la plantilla: baja segura (P = 1)."""
+    gone = usage[~usage["player_id"].isin(on_roster) & (usage["presence"] > 0) & (usage["mpg"] > 0)]
+    rows = []
+    for u in gone.itertuples(index=False):
+        o, d = _rapm_values(rapm, u.player_id, repl)
+        w = float(u.presence) * float(u.mpg) / MINUTES_PER_GAME
+        dest = new_team.get(u.player_id)
+        rows.append({"game_id": game_id, "team": team, "player_id": u.player_id, "player_name": u.player_name,
+                     "status": f"Traspaso a {dest}" if dest else "Fuera de plantilla", "p_out": 1.0,
+                     "presence": float(u.presence), "mpg": float(u.mpg), "o_rapm": o, "d_rapm": d,
+                     "own_off_adj": w * (repl[0] - o), "opp_off_adj": w * (repl[1] - d)})
+    return rows
+
+
+def _injury_p_out(injuries: pd.DataFrame | None, team: str) -> dict[str, float]:
+    """nombre normalizado -> P(baja) del reporte de hoy para un equipo."""
+    if injuries is None or injuries.empty:
+        return {}
+    inj = injuries[injuries["team"] == team]
+    details = inj["detail"] if "detail" in inj.columns else pd.Series([""] * len(inj), index=inj.index)
+    return {normalize_name(n): absence_probability(s, d) for n, s, d in zip(inj["player_name"], inj["status"], details)}
+
+
+def _arrival_rows(roster: pd.DataFrame, usage: pd.DataFrame, box: pd.DataFrame, injuries: pd.DataFrame | None,
+                  rapm: pd.DataFrame, repl: tuple[float, float], game_id: str, team: str,
+                  before: pd.Timestamp) -> list[dict]:
+    """Jugadores de la plantilla que en esta temporada jugaban con otro equipo: suman su valor
+    sobre el reemplazo, con el uso que tenían allí y descontando su P(baja) del reporte de hoy."""
+    newcomers = roster[~roster["player_id"].isin(set(usage.loc[usage["presence"] > 0, "player_id"]))]
+    p_out_by_key = _injury_p_out(injuries, team)
+    rows = []
+    for pid, name in zip(newcomers["player_id"], newcomers["player_name"]):
+        played = box[(box["player_id"] == pid) & (box["game_date"] < before) & (box["minutes"].fillna(0) > 0)]
+        if played.empty:
+            continue
+        prev = str(played.sort_values("game_date")["team"].iloc[-1])
+        if prev == team:
+            continue
+        prev_usage = _recent_usage(box, prev, before).set_index("player_id")
+        if pid not in prev_usage.index or prev_usage.at[pid, "presence"] <= 0:
+            continue
+        u = prev_usage.loc[pid]
+        w = (1.0 - p_out_by_key.get(normalize_name(name), 0.0)) * float(u["presence"]) * float(u["mpg"]) / MINUTES_PER_GAME
+        if w <= 0:
+            continue
+        o, d = _rapm_values(rapm, pid, repl)
+        rows.append({"game_id": game_id, "team": team, "player_id": pid, "player_name": name,
+                     "status": f"Llega de {prev}", "p_out": 0.0, "presence": float(u["presence"]),
+                     "mpg": float(u["mpg"]), "o_rapm": o, "d_rapm": d,
+                     "own_off_adj": w * (o - repl[0]), "opp_off_adj": w * (d - repl[1])})
+    return rows
+
+
+def _roster_move_rows(rosters: pd.DataFrame, injuries: pd.DataFrame | None, box: pd.DataFrame,
+                      rapm: pd.DataFrame, repl: tuple[float, float], upcoming: pd.DataFrame) -> list[dict]:
+    """Traspasos y cortes en temporada según la plantilla actual de ESPN (foto de hoy)."""
+    rosters = rosters.assign(player_id=rosters["player_id"].astype(str))
+    new_team = dict(zip(rosters["player_id"], rosters["team"]))
+    rows = []
+    for g in upcoming.itertuples(index=False):
+        sbox = _season_box(box, g)
+        before = pd.Timestamp(g.game_date)
+        for team in (g.home_team, g.away_team):
+            roster = rosters[rosters["team"] == team]
+            if roster.empty:  # sin plantilla (falló la descarga): no se puede saber quién salió
+                continue
+            usage = _recent_usage(sbox, team, before)
+            rows += _departed_rows(usage, set(roster["player_id"]), new_team, rapm, repl, g.game_id, team)
+            rows += _arrival_rows(roster, usage, sbox, injuries, rapm, repl, g.game_id, team, before)
+    return rows
+
+
+def _injury_rows(injuries: pd.DataFrame, box: pd.DataFrame, rapm: pd.DataFrame, repl: tuple[float, float],
+                 upcoming: pd.DataFrame) -> list[dict]:
+    rows = []
+    for g in upcoming.itertuples(index=False):
+        for team in (g.home_team, g.away_team):
+            inj = injuries[injuries["team"] == team]
+            if not inj.empty:
+                rows += _team_rows(inj, _recent_usage(box, team, pd.Timestamp(g.game_date)), rapm, repl, g.game_id, team)
+    return rows
+
+
+def absence_impacts(injuries: pd.DataFrame | None, box: pd.DataFrame, rapm: pd.DataFrame, upcoming: pd.DataFrame,
+                    replacement: tuple[float, float] | None = None,
+                    rosters: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(por equipo-partido, por jugador). `box` necesita game_id, game_date, team, player_id,
-    player_name, minutes; `rapm` player_id, o_rapm, d_rapm, poss_on; `upcoming` game_id,
-    game_date, home_team, away_team. Ajustes en pts/100 sobre el ataque de cada equipo."""
+    player_name, minutes (y season para los traspasos); `rapm` player_id, o_rapm, d_rapm, poss_on;
+    `upcoming` game_id, game_date, home_team, away_team; `rosters` (opcional, plantilla actual)
+    team, player_id, player_name. Ajustes en pts/100 sobre el ataque de cada equipo."""
     empty = pd.DataFrame(columns=TEAM_COLUMNS), pd.DataFrame()
-    if injuries is None or injuries.empty or box.empty or upcoming.empty:
+    has_inj = injuries is not None and not injuries.empty
+    has_rosters = rosters is not None and not rosters.empty
+    if not (has_inj or has_rosters) or box.empty or upcoming.empty:
         return empty
     repl = replacement if replacement is not None else replacement_level(rapm)
     rapm_idx = rapm.assign(player_id=rapm["player_id"].astype(str)).drop_duplicates("player_id").set_index("player_id")
     box = box.assign(player_id=box["player_id"].astype(str), game_date=pd.to_datetime(box["game_date"]))
-    players = []
-    for g in upcoming.itertuples(index=False):
-        for team in (g.home_team, g.away_team):
-            inj = injuries[injuries["team"] == team]
-            if inj.empty:
-                continue
-            usage = _recent_usage(box, team, pd.Timestamp(g.game_date))
-            players += _team_rows(inj, usage, rapm_idx, repl, g.game_id, team)
+    players = _roster_move_rows(rosters, injuries, box, rapm_idx, repl, upcoming) if has_rosters else []
+    if has_inj:
+        players += _injury_rows(injuries, box, rapm_idx, repl, upcoming)
     if not players:
         return empty
-    p = pd.DataFrame(players)
+    # un traspasado que además siga en el reporte de su exequipo cuenta una sola vez
+    p = pd.DataFrame(players).drop_duplicates(["game_id", "team", "player_id"], keep="first")
     teams = (p.groupby(["game_id", "team"])
              .agg(own_off_adj=("own_off_adj", "sum"), opp_off_adj=("opp_off_adj", "sum"),
                   n_players=("player_id", "size")).reset_index())
     teams[["own_off_adj", "opp_off_adj"]] = teams[["own_off_adj", "opp_off_adj"]].clip(-MAX_TEAM_ADJ, MAX_TEAM_ADJ)
-    log.info("Bajas: %d jugadores valorados en %d equipos (reemplazo o=%.2f d=%.2f)", len(p), len(teams), *repl)
+    log.info("Bajas y traspasos: %d jugadores valorados en %d equipos (reemplazo o=%.2f d=%.2f)",
+             len(p), len(teams), *repl)
     return teams, p.sort_values("own_off_adj").reset_index(drop=True)
 
 
-def build_absences(injuries: pd.DataFrame, poss: pd.DataFrame | None, player_box: pd.DataFrame,
-                   games: pd.DataFrame, upcoming: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Bajas de los partidos de `upcoming` con RAPM de la temporada actual y la anterior."""
-    if injuries is None or injuries.empty or upcoming.empty or player_box is None or player_box.empty:
+def build_absences(injuries: pd.DataFrame | None, poss: pd.DataFrame | None, player_box: pd.DataFrame,
+                   games: pd.DataFrame, upcoming: pd.DataFrame,
+                   rosters: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Bajas y traspasos de los partidos de `upcoming` con RAPM de la temporada actual y la anterior."""
+    no_inputs = (injuries is None or injuries.empty) and (rosters is None or rosters.empty)
+    if no_inputs or upcoming.empty or player_box is None or player_box.empty:
         return pd.DataFrame(columns=TEAM_COLUMNS), pd.DataFrame()
     season = int(upcoming["season"].max()) if "season" in upcoming.columns else int(games["season"].max())
     recent_ids = games.loc[games["season"].isin([season - 1, season]), "game_id"]
     rapm = (compute_rapm(poss[poss["game_id"].isin(recent_ids)]) if poss is not None and not poss.empty
             else pd.DataFrame(columns=["player_id", "o_rapm", "d_rapm", "poss_on"]))
-    box = player_box.drop(columns=["game_date"], errors="ignore").merge(
-        games[["game_id", "game_date"]].drop_duplicates("game_id"), on="game_id")
-    return absence_impacts(injuries, box, rapm, upcoming)
+    box = player_box.drop(columns=["game_date", "season"], errors="ignore").merge(
+        games[["game_id", "game_date", "season"]].drop_duplicates("game_id"), on="game_id")
+    return absence_impacts(injuries, box, rapm, upcoming, rosters=rosters)
