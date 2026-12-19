@@ -154,6 +154,9 @@ def cmd_simulate(cfg: EngineConfig, args: argparse.Namespace) -> None:
     injuries = layer.ingest_injuries() if extra is not None and not args.no_injuries else None
     rosters = layer.ingest_rosters() if extra is not None and not args.no_roster_moves else None
     sim = make_simulator(cfg, feats, pipe, odds, officials, extra, injuries, rosters)
+    if not args.no_market_calibration:  # puntos por equipo calibrados hacia el cierre (backtest ~60 días)
+        sim.fit_calibrator()
+        sim.calibration_with_opening = args.calibrate_with_opening
     if args.blend:  # mezcla con el cierre ajustada con el backtest point-in-time de la historia
         sim.fit_blender()
     ids = args.game_ids or upcoming["game_id"].tolist()
@@ -320,6 +323,11 @@ def main(argv: list[str] | None = None) -> None:
                            help="no ajustar por el reporte de lesiones de ESPN de hoy")
             q.add_argument("--no-roster-moves", action="store_true",
                            help="no ajustar por traspasos/cortes según la plantilla actual de ESPN")
+            q.add_argument("--no-market-calibration", action="store_true",
+                           help="no calibrar los puntos por equipo hacia la línea de cierre")
+            q.add_argument("--calibrate-with-opening", action="store_true",
+                           help="mezclar la calibración con la línea de apertura (40/60): menor error "
+                                "vs cierre, pero la proyección deja de ser independiente del mercado")
         if name in ("backtest", "calibrate"):
             q.add_argument("--min-games", type=int, default=10)
         if name == "backtest":

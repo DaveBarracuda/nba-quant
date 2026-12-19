@@ -12,17 +12,39 @@ import pandas as pd
 
 from nba_quant.config import EngineConfig
 from nba_quant.logging_utils import get_logger
-from nba_quant.models.markov import (LEAGUE_SEGMENT_PROBS, STATES, PossessionMarkovEngine, SimulationResult,
-                                     TeamProfile, build_matchup)
+from nba_quant.models.markov import (
+    LEAGUE_SEGMENT_PROBS,
+    STATES,
+    PossessionMarkovEngine,
+    SimulationResult,
+    TeamProfile,
+    build_matchup,
+)
 from nba_quant.simulation.bias import BiasCalibrator, BiasState, neutral_game_ids
 from nba_quant.simulation.blend import MarketBlender, shift_simulation
-from nba_quant.simulation.context import (DeepHistoricalPatternEngine, DynamicModifierEngine, Scenario,
-                                          StatisticalCleansingLayer)
-from nba_quant.simulation.evaluation import (game_seed, market_probs, mixture_summary, score, score_market,
-                                             single_summary)
+from nba_quant.simulation.context import (
+    DeepHistoricalPatternEngine,
+    DynamicModifierEngine,
+    Scenario,
+    StatisticalCleansingLayer,
+)
+from nba_quant.simulation.evaluation import (
+    game_seed,
+    market_probs,
+    mixture_summary,
+    score,
+    score_market,
+    single_summary,
+)
 from nba_quant.simulation.financial import FinancialMarketAnalyzer, MarketQuote
 from nba_quant.simulation.inefficiencies import MarketInefficienciesEngine
-from nba_quant.simulation.monte_carlo import BlockResult, MonteCarloOutput, MonteCarloVectorizedCore
+from nba_quant.simulation.market_calibration import (WINDOW_DAYS, TeamPointsCalibrator, add_back_to_back,
+                                                     back_to_back, mix_with_opening)
+from nba_quant.simulation.monte_carlo import (
+    BlockResult,
+    MonteCarloOutput,
+    MonteCarloVectorizedCore,
+)
 
 log = get_logger("slate")
 
@@ -147,6 +169,8 @@ class SlateSimulator:
         # Calibrador de sesgos point-in-time (ventaja de campo y nivel de anotación).
         self.bias_correction = True
         self.blender: MarketBlender | None = None  # se activa con fit_blender()
+        self.calibrator: TeamPointsCalibrator | None = None  # se activa con fit_calibrator()
+        self.calibration_with_opening = False  # mezclar además con la apertura (menor error, menos edge)
         self.bias = BiasCalibrator.from_features(self.f, self.games, cfg.decay.home_court_pts_per100)
         self.history = self._history()
         self.game_rates = self._game_rates()
@@ -426,6 +450,7 @@ class SlateSimulator:
         exact = PossessionMarkovEngine(self.cfg.sim).simulate(params, self.cfg.sim.n_sims_markov)
         market_total = float(odds["total_close"]) if odds is not None and _finite(odds.get("total_close")) else None
         raw_margin, raw_total = float(exact.margin.mean()), float(exact.total.mean())
+        mc, exact, calib_info = self._apply_calibration(mc, exact, date, ph.team, pa.team, game_id, odds)
         mc, exact, blend_info = self._apply_blend(mc, exact, date, spread_home, market_total, game_id)
         edges = [self.analyzer.evaluate(mc, q) for q in self._quotes(odds, ph.team, pa.team)]
         hs, as_, p_score = exact.most_likely_score()
@@ -444,7 +469,7 @@ class SlateSimulator:
             "best_rae": best.rae if best else np.nan, "best_side": best.quote.side if best else None,
             "best_exploitable": best.exploitable if best else False,
             "scen_home_normal": scen[ph.team].normal, "scen_away_normal": scen[pa.team].normal,
-            "model_margin_raw": raw_margin, "model_total_raw": raw_total, **blend_info,
+            "model_margin_raw": raw_margin, "model_total_raw": raw_total, **calib_info, **blend_info,
         }
         winner = ph.team if row["p_home_win_markov"] >= 0.5 else pa.team
         sheet = self.analyzer.tear_sheet(mc, edges) + "\n" + "\n".join([
@@ -481,6 +506,50 @@ class SlateSimulator:
                                             "market_total", "actual_margin", "actual_total"]])
         return self.blender
 
+    def fit_calibrator(self, predictions: pd.DataFrame | None = None,
+                       min_games_played: int = 5) -> TeamPointsCalibrator:
+        """Calibración de puntos por equipo hacia el cierre, ajustada con predicciones
+        point-in-time del modelo base (por defecto, backtest de los últimos WINDOW_DAYS días)."""
+        if predictions is None:
+            played = self.games[self.games["game_id"].isin(self.f.loc[self.f["target_margin"].notna(), "game_id"])]
+            cutoff = played["game_date"].max() - pd.Timedelta(days=WINDOW_DAYS) if not played.empty else None
+            ids = played.loc[played["game_date"] >= cutoff, "game_id"].tolist() if cutoff is not None else []
+            predictions = self.backtest(min_games_played=min_games_played, game_ids=ids) if ids else pd.DataFrame()
+        cols = ["game_date", "home", "away", "exp_margin", "exp_total", "market_spread", "market_total"]
+        preds = predictions.reindex(columns=cols) if not predictions.empty else pd.DataFrame(columns=cols)
+        if not preds.empty:
+            preds = add_back_to_back(preds, self._real_games())
+        self.calibrator = TeamPointsCalibrator(preds)
+        log.info("Calibración hacia el mercado: %d partidos con cuota", len(self.calibrator.rows) // 2)
+        return self.calibrator
+
+    def _real_games(self) -> pd.DataFrame:
+        """Calendario de temporada regular y playoffs (para back-to-backs)."""
+        if "season_type" not in self.games.columns:
+            return self.games
+        return self.games[self.games["season_type"].fillna(2).isin([2, 3])]
+
+    def _apply_calibration(self, mc: MonteCarloOutput, exact: SimulationResult, date: pd.Timestamp,
+                           home: str, away: str, game_id: str,
+                           odds: pd.Series | None = None) -> tuple[MonteCarloOutput, SimulationResult, dict]:
+        """Desplaza la proyección a los puntos por equipo calibrados hacia el mercado. Con
+        `calibration_with_opening`, además la mezcla con la línea de apertura del partido."""
+        if self.calibrator is None:
+            return mc, exact, {}
+        st = self.calibrator.state(date)
+        m0, t0 = float(exact.margin.mean()), float(exact.total.mean())
+        games = self._real_games()
+        m1, t1 = TeamPointsCalibrator.adjust(st, home, away, m0, t0, back_to_back(games, home, date),
+                                             back_to_back(games, away, date))
+        used_open = False
+        if self.calibration_with_opening and odds is not None and _finite(odds.get("spread_open")) \
+                and _finite(odds.get("total_open")):
+            m1, t1 = mix_with_opening(m1, t1, float(odds["spread_open"]), float(odds["total_open"]))
+            used_open = True
+        mc, exact = self._shift_outputs(mc, exact, m1 - m0, t1 - t0, game_id, seed_offset=77)
+        return mc, exact, {"calib_shift_margin": m1 - m0, "calib_shift_total": t1 - t0,
+                           "calib_n_games": st.n_games, "calib_used_opening": used_open}
+
     def _apply_blend(self, mc: MonteCarloOutput, exact: SimulationResult, date: pd.Timestamp,
                      spread_home: float | None, market_total: float | None,
                      game_id: str) -> tuple[MonteCarloOutput, SimulationResult, dict]:
@@ -492,7 +561,15 @@ class SlateSimulator:
         m0, t0 = float(exact.margin.mean()), float(exact.total.mean())
         m1, t1 = MarketBlender.blend(st, m0, t0, spread_home, market_total)
         dm, dt = m1 - m0, t1 - t0
-        rng = np.random.default_rng(game_seed(self.cfg.sim.seed + 99, game_id))
+        mc, exact = self._shift_outputs(mc, exact, dm, dt, game_id, seed_offset=99)
+        info = {"blend_w_margin": st.w_margin, "blend_w_total": st.w_total, "blend_shift_margin": dm,
+                "blend_shift_total": dt}
+        return mc, exact, info
+
+    def _shift_outputs(self, mc: MonteCarloOutput, exact: SimulationResult, dm: float, dt: float,
+                       game_id: str, seed_offset: int) -> tuple[MonteCarloOutput, SimulationResult]:
+        """Desplaza la rejilla, los bloques B2/B3 y la proyección exacta (B1 = línea de mercado, intacto)."""
+        rng = np.random.default_rng(game_seed(self.cfg.sim.seed + seed_offset, game_id))
         grid = {k: shift_simulation(v, dm, dt, rng) for k, v in mc.grid.items()}
         blocks = {}
         for name, b in mc.blocks.items():
@@ -504,9 +581,7 @@ class SlateSimulator:
                 sim = b.sim
             blocks[name] = BlockResult(b.name, b.description, sim)
         out = MonteCarloOutput(mc.home, mc.away, mc.favorite, blocks, grid, mc.props)
-        info = {"blend_w_margin": st.w_margin, "blend_w_total": st.w_total, "blend_shift_margin": dm,
-                "blend_shift_total": dt}
-        return out, shift_simulation(exact, dm, dt, rng), info
+        return out, shift_simulation(exact, dm, dt, rng)
 
     def run(self, game_ids: list[str], with_props: bool = True) -> tuple[pd.DataFrame, list[GameProjection]]:
         out = []

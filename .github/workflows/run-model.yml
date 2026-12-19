@@ -91,7 +91,9 @@ jobs:
           DATE="${INPUT_DATE:-$(TZ=America/New_York date +%F)}"
           echo "Partidos del $DATE"
           start=$(date +%s)
-          python -m nba_quant.cli simulate --date "$DATE" $BLEND --record-picks | tee simulate.log
+          # --calibrate-with-opening: proyección calibrada al mercado + 60 % línea de apertura
+          # (docs/market_calibration.md: 1.42 pts de error por equipo en el holdout 2026-27)
+          python -m nba_quant.cli simulate --date "$DATE" $BLEND --calibrate-with-opening --record-picks | tee simulate.log
           echo "Tiempo de simulación: $(( $(date +%s) - start )) s"
           {
             echo "## Proyección por partido — $DATE"
