@@ -7,6 +7,7 @@ LEDGER.md/summary.csv.
     el único que ve las líneas del tracker.
   - ledger/github/: picks del workflow *Ejecutar modelo*; el cierre se toma de ESPN (pickcenter, o
     la API core si el resumen ya no lo trae) y con él se clasifica el movimiento.
+  - ledger/github/calibrated/: igual, con la proyección calibrada hacia el mercado.
 """
 
 from __future__ import annotations
@@ -18,7 +19,8 @@ import numpy as np
 import pandas as pd
 
 from nba_quant.config import DEFAULT_CONFIG
-from nba_quant.github_ledger import GITHUB_LEDGER_DIR, GITHUB_RENDER, espn_market_lines
+from nba_quant.github_ledger import (CALIBRATED_LEDGER_DIR, CALIBRATED_RENDER, GITHUB_LEDGER_DIR, GITHUB_RENDER,
+                                     espn_market_lines)
 from nba_quant.ingestion.espn import CORE_ODDS_URL, SUMMARY_URL, parse_core_odds, parse_odds
 from nba_quant.ingestion.http import HttpError, SyncHttpClient
 from nba_quant.ledger import DEFAULT_LEDGER_DIR, write_ledger
@@ -166,8 +168,11 @@ def _settle_dir(client: SyncHttpClient, ledger_dir: Path, with_close: bool,
     return n
 
 
-def run_settle(ledger_dir: Path = DEFAULT_LEDGER_DIR, github_dir: Path = GITHUB_LEDGER_DIR) -> int:
-    """Liquida el ledger del tracker y el de GitHub; devuelve el total de picks liquidados."""
+def run_settle(ledger_dir: Path = DEFAULT_LEDGER_DIR, github_dir: Path = GITHUB_LEDGER_DIR,
+               calibrated_dir: Path = CALIBRATED_LEDGER_DIR) -> int:
+    """Liquida el ledger del tracker y los dos de GitHub (crudo y calibrado); devuelve el total de picks liquidados."""
     client = SyncHttpClient(DEFAULT_CONFIG.http, ESPN_MIN_INTERVAL_S)
+    tracker = load_tracker()
     return (_settle_dir(client, ledger_dir, with_close=False, render={})
-            + _settle_dir(client, github_dir, with_close=True, render=GITHUB_RENDER, tracker=load_tracker()))
+            + _settle_dir(client, github_dir, with_close=True, render=GITHUB_RENDER, tracker=tracker)
+            + _settle_dir(client, calibrated_dir, with_close=True, render=CALIBRATED_RENDER, tracker=tracker))

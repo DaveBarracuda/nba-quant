@@ -5,6 +5,9 @@ DraftKings del NBA Odds Tracker (su base se descarga del repo del tracker) y, si
 en el tracker, la de ESPN. El primer pick por partido y mercado es el oficial. La liquidación diaria
 (`settle.py`) añade la línea de cierre de la misma fuente -> movimiento a favor / en contra -> y el
 resultado. Vive en ledger/github/ para que el reporte local (que regenera ledger/) no lo pise.
+
+Hay dos ledgers con el mismo formato: ledger/github/ registra la proyección cruda (serie histórica) y
+ledger/github/calibrated/ la calibrada hacia el mercado, que es la que muestran las tablas de la corrida.
 """
 
 from __future__ import annotations
@@ -20,12 +23,20 @@ from nba_quant.models.devig import american_to_decimal
 from nba_quant.simulation.market_moves import build_snapshots, first_snapshot_picks, pick_table, summarize
 
 GITHUB_LEDGER_DIR = DEFAULT_LEDGER_DIR / "github"
+CALIBRATED_LEDGER_DIR = GITHUB_LEDGER_DIR / "calibrated"
 GITHUB_RENDER = {
     "title": "Ledger de picks — workflow de GitHub",
     "source": "de DraftKings del NBA Odds Tracker (o de ESPN si el partido no está en el tracker)",
     "note": ("Generado por el workflow *Ejecutar modelo* (modelo sin mezcla). El cierre y el movimiento "
              "a favor / en contra se toman al liquidar de la misma fuente que la línea del pick. "
              "Ledger de la PC local: [../LEDGER.md](../LEDGER.md)"),
+}
+CALIBRATED_RENDER = {
+    "title": "Ledger de picks — proyección calibrada (workflow de GitHub)",
+    "source": GITHUB_RENDER["source"],
+    "note": ("Generado por el workflow *Ejecutar modelo* con la proyección calibrada hacia el mercado, la misma "
+             "de las tablas de la corrida. Incluye todos los partidos, no sólo los picks recomendados. "
+             "Proyección cruda: [../LEDGER.md](../LEDGER.md)"),
 }
 NO_LINES = pd.DataFrame(columns=["event_id", "market", "ts", "value", "price_a", "price_b"])
 ODDS_COLUMNS = {  # mercado -> (línea, precio cara A, precio cara B) en la fila de ESPN
@@ -99,14 +110,25 @@ def build_espn_snapshots(preds: pd.DataFrame, upcoming: pd.DataFrame, snapshot_t
     return pd.concat([tracked, pd.DataFrame(rows)], ignore_index=True)
 
 
+def calibrated_preds(preds: pd.DataFrame) -> pd.DataFrame:
+    """`preds` con la proyección calibrada en las columnas que lee el ledger. Omite los partidos sin
+    calibrar y los mezclados con la apertura: son otro modelo y ensuciarían el récord."""
+    if "calib_n_games" not in preds:
+        return preds.iloc[0:0]
+    calibrated = preds[(preds["calib_n_games"] > 0) & ~preds["calib_used_opening"].astype(bool)]
+    return calibrated.assign(model_margin_raw=calibrated["exp_margin"], model_total_raw=calibrated["exp_total"])
+
+
 def record_picks(snapshots: pd.DataFrame, ledger_dir: Path = GITHUB_LEDGER_DIR,
-                 tracker: TrackerData | None = None) -> pd.DataFrame:
-    """Añade los picks nuevos (primer pick por partido-mercado) y regenera el ledger de GitHub."""
+                 tracker: TrackerData | None = None, render: dict[str, str] = GITHUB_RENDER) -> pd.DataFrame:
+    """Añade los picks nuevos (primer pick por partido-mercado) y regenera el ledger de `ledger_dir`."""
     lines, alerts, splits = (NO_LINES, None, None) if tracker is None else (tracker.lines, tracker.alerts,
                                                                            tracker.splits)
     new = pick_table(snapshots, lines, pd.DataFrame(columns=["game_id", "home_score", "away_score"]), alerts, splits)
     path = ledger_dir / "picks.csv"
     old = pd.read_csv(path, dtype={"game_id": str}) if path.exists() else pd.DataFrame()
     picks = first_snapshot_picks(pd.concat([old, new], ignore_index=True)) if len(new) or len(old) else new
-    write_ledger(picks, summarize(picks), ledger_dir, **GITHUB_RENDER)
+    if picks.empty:  # un picks.csv vacío no se puede volver a leer
+        return picks
+    write_ledger(picks, summarize(picks), ledger_dir, **render)
     return picks

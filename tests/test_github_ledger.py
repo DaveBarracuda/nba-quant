@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
+from nba_quant import cli, github_ledger, settle
 from nba_quant.github_ledger import build_espn_snapshots, no_vig_home, record_picks
 from nba_quant.settle import settle_picks
 
@@ -53,3 +54,44 @@ def test_settle_fills_espn_close_movement_and_result(tmp_path) -> None:
     against = against.set_index("market")
     assert against.loc["spread", "move_category"] == "en contra"
     assert against.loc["total", "move_category"] == "pendiente"
+
+
+def _calibrated_run(**overrides) -> pd.DataFrame:
+    """PREDS con la proyección calibrada al otro lado de la línea que la cruda."""
+    return PREDS.assign(**{"exp_margin": 1.0, "exp_total": 224.0, "calib_n_games": 300,
+                           "calib_used_opening": False, **overrides})
+
+
+def test_calibrated_ledger_records_the_published_projection(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(github_ledger, "GITHUB_LEDGER_DIR", tmp_path)
+    monkeypatch.setattr(github_ledger, "CALIBRATED_LEDGER_DIR", tmp_path / "calibrated")
+    upcoming = _upcoming(-3.5, 220.5).assign(start_utc="2099-10-21T23:30Z")
+    cli.record_github_picks(_calibrated_run(), upcoming, blended=False)
+    raw = pd.read_csv(tmp_path / "picks.csv").set_index("market")
+    calibrated = pd.read_csv(tmp_path / "calibrated" / "picks.csv").set_index("market")
+    assert raw.loc["spread", "pick"] == "BKN -3.5" and raw.loc["total", "pick"] == "Under 220.5"
+    assert calibrated.loc["spread", "pick"] != raw.loc["spread", "pick"]
+    assert calibrated.loc["total", "pick"] == "Over 220.5"
+    assert calibrated.loc["total", "edge"] == pytest.approx(3.5)
+    assert "calibrada" in (tmp_path / "calibrated" / "LEDGER.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("preds", [PREDS, _calibrated_run(calib_n_games=0), _calibrated_run(calib_used_opening=True)])
+def test_calibrated_preds_skips_games_without_pure_calibration(preds) -> None:
+    assert github_ledger.calibrated_preds(preds).empty
+
+
+def test_run_settle_includes_calibrated_ledger(tmp_path, monkeypatch) -> None:
+    seen = []
+    monkeypatch.setattr(settle, "load_tracker", lambda: None)
+    monkeypatch.setattr(settle, "_settle_dir", lambda client, path, **kw: seen.append(path) or 1)
+    dirs = [tmp_path / name for name in ("local", "github", "calibrated")]
+    assert settle.run_settle(*dirs) == 3
+    assert seen == dirs
+
+
+def test_first_run_after_tipoff_does_not_break_the_next_one(tmp_path) -> None:
+    started = build_espn_snapshots(PREDS, _upcoming(-3.5, 220.5), pd.Timestamp("2026-10-21T23:45Z"), "test")
+    assert record_picks(started, tmp_path).empty
+    assert not (tmp_path / "picks.csv").exists()
+    assert len(_record(tmp_path, -3.5, 220.5, "2026-10-21T15:00Z")) == 3

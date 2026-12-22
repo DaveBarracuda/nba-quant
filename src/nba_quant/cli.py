@@ -188,19 +188,29 @@ def market_vs_model(preds: pd.DataFrame, projections: list, upcoming: pd.DataFra
 
 def record_github_picks(preds: pd.DataFrame, upcoming: pd.DataFrame, blended: bool,
                         tracker: TrackerData | None = None) -> None:
-    """Guarda en ledger/github/ los picks del modelo sin mezcla contra la línea actual del tracker
-    (o de ESPN para los partidos que no estén en el tracker)."""
+    """Guarda en ledger/github/ los picks del modelo contra la línea actual del tracker (o de ESPN para los
+    partidos que no estén en el tracker): la proyección cruda y, en calibrated/, la calibrada."""
     if blended:  # con --blend la P(local) ya está mezclada con el mercado: no es el pick del modelo
         emit("Picks no guardados: la corrida usó --blend (el ledger registra el modelo sin mezcla)")
         return
     if upcoming.empty:
         emit("Picks no guardados: sólo se registran partidos futuros (--date)")
         return
-    snaps = github_ledger.build_espn_snapshots(preds, upcoming, pd.Timestamp.now(tz="UTC"), MODEL_VERSION, tracker)
-    picks = github_ledger.record_picks(snaps, tracker=tracker)
-    by_source = snaps["line_source"].value_counts().to_dict() if len(snaps) else {}
-    emit(f"Ledger de GitHub: {len(snaps)} partidos (por fuente de línea: {by_source}), {len(picks)} picks en el "
-         f"ledger ({github_ledger.GITHUB_LEDGER_DIR / 'LEDGER.md'})")
+    now = pd.Timestamp.now(tz="UTC")
+    ledgers = (
+        ("crudo", preds, github_ledger.GITHUB_LEDGER_DIR, github_ledger.GITHUB_RENDER),
+        ("calibrado", github_ledger.calibrated_preds(preds), github_ledger.CALIBRATED_LEDGER_DIR,
+         github_ledger.CALIBRATED_RENDER),
+    )
+    for name, rows, ledger_dir, render in ledgers:
+        if rows.empty:
+            emit(f"Ledger de GitHub ({name}): sin partidos que registrar")
+            continue
+        snaps = github_ledger.build_espn_snapshots(rows, upcoming, now, MODEL_VERSION, tracker)
+        picks = github_ledger.record_picks(snaps, ledger_dir, tracker, render)
+        by_source = snaps["line_source"].value_counts().to_dict() if len(snaps) else {}
+        emit(f"Ledger de GitHub ({name}): {len(snaps)} partidos (por fuente de línea: {by_source}), "
+             f"{len(picks)} picks en el ledger ({ledger_dir / 'LEDGER.md'})")
 
 
 TABLE_RULE = "═"
