@@ -1,13 +1,13 @@
 estrategia,grupo,picks,récord,WR,unidades,ROI
-spread,TOP 5 diario,2,2-0-0,1.0,1.8605053651782626,0.9302526825891313
+spread,TOP 5 diario,3,3-0-0,1.0,2.7614062660791636,0.9204687553597212
 spread,resto,0,0-0-0,,0.0,
-spread,TOP 5 · a favor + sin mov.,1,1-0-0,1.0,0.925925925925926,0.925925925925926
-total,TOP 5 diario,2,2-0-0,1.0,1.8041446566436408,0.9020723283218204
+spread,TOP 5 · a favor + sin mov.,2,2-0-0,1.0,1.826826826826827,0.9134134134134135
+total,TOP 5 diario,3,3-0-0,1.0,2.71323556573455,0.90441185524485
 total,resto,0,0-0-0,,0.0,
 total,TOP 5 · a favor + sin mov.,2,2-0-0,1.0,1.8041446566436408,0.9020723283218204
-ml ganador,TOP 5 diario,2,2-0-0,1.0,1.884700854700855,0.9423504273504275
+ml ganador,TOP 5 diario,3,3-0-0,1.0,3.184700854700855,1.0615669515669517
 ml ganador,resto,0,0-0-0,,0.0,
-ml ganador,TOP 5 · a favor + sin mov.,1,1-0-0,1.0,1.0300000000000002,1.0300000000000002
-ml valor,TOP 5 diario,2,2-0-0,1.0,1.884700854700855,0.9423504273504275
+ml ganador,TOP 5 · a favor + sin mov.,2,2-0-0,1.0,2.33,1.165
+ml valor,TOP 5 diario,3,3-0-0,1.0,3.184700854700855,1.0615669515669517
 ml valor,resto,0,0-0-0,,0.0,
-ml valor,TOP 5 · a favor + sin mov.,1,1-0-0,1.0,1.0300000000000002,1.0300000000000002
+ml valor,TOP 5 · a favor + sin mov.,2,2-0-0,1.0,2.33,1.165
