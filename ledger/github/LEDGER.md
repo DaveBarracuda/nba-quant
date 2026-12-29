@@ -1,5 +1,5 @@
 # Ledger de picks — workflow de GitHub
-_Actualizado: 2026-12-28 22:15 UTC · un pick por partido y mercado (primer snapshot del modelo, con la línea de DraftKings del NBA Odds Tracker (o de ESPN si el partido no está en el tracker) en ese momento)._
+_Actualizado: 2026-12-29 19:49 UTC · un pick por partido y mercado (primer snapshot del modelo, con la línea de DraftKings del NBA Odds Tracker (o de ESPN si el partido no está en el tracker) en ese momento)._
 
 Generado por el workflow *Ejecutar modelo* (modelo sin mezcla). El cierre y el movimiento a favor / en contra se toman al liquidar de la misma fuente que la línea del pick. Ledger de la PC local: [../LEDGER.md](../LEDGER.md)
 
@@ -9,25 +9,25 @@ Generado por el workflow *Ejecutar modelo* (modelo sin mezcla). El cierre y el m
 
 | Grupo | Valor | Picks | Calificados | Récord | WR | Unidades | ROI | CLV medio |
 |---|---|---|---|---|---|---|---|---|
-| GENERAL | todos | 1161 | 1149 | 537-612-0 | 46.7% | -85.11 | -7.4% | +0.057 |
-| mercado | ml | 387 | 383 | 157-226-0 | 41.0% | -44.77 | -11.7% | +0.001 |
-| mercado | spread | 387 | 383 | 182-201-0 | 47.5% | -35.70 | -9.3% | +0.091 |
-| mercado | total | 387 | 383 | 198-185-0 | 51.7% | -4.65 | -1.2% | +0.077 |
-| movimiento | a favor | 345 | 345 | 178-167-0 | 51.6% | +8.84 | +2.6% | +0.998 |
-| movimiento | en contra | 292 | 292 | 126-166-0 | 43.2% | -34.27 | -11.7% | -0.986 |
-| movimiento | pendiente | 166 | 154 | 73-81-0 | 47.4% | -0.71 | -0.5% | — |
-| movimiento | sin movimiento | 358 | 358 | 160-198-0 | 44.7% | -58.97 | -16.5% | +0.000 |
-| mercado × movimiento | ml · a favor | 134 | 134 | 58-76-0 | 43.3% | -7.92 | -5.9% | +0.024 |
+| GENERAL | todos | 1161 | 1161 | 542-619-0 | 46.7% | -87.47 | -7.5% | +0.058 |
+| mercado | ml | 387 | 387 | 157-230-0 | 40.6% | -48.77 | -12.6% | +0.001 |
+| mercado | spread | 387 | 387 | 184-203-0 | 47.5% | -35.78 | -9.2% | +0.096 |
+| mercado | total | 387 | 387 | 201-186-0 | 51.9% | -2.92 | -0.8% | +0.076 |
+| movimiento | a favor | 351 | 351 | 179-172-0 | 51.0% | +4.76 | +1.4% | +0.992 |
+| movimiento | en contra | 294 | 294 | 128-166-0 | 43.5% | -32.46 | -11.0% | -0.986 |
+| movimiento | pendiente | 154 | 154 | 73-81-0 | 47.4% | -0.71 | -0.5% | — |
+| movimiento | sin movimiento | 362 | 362 | 162-200-0 | 44.8% | -59.06 | -16.3% | +0.000 |
+| mercado × movimiento | ml · a favor | 137 | 137 | 58-79-0 | 42.3% | -10.92 | -8.0% | +0.024 |
 | mercado × movimiento | ml · en contra | 114 | 114 | 36-78-0 | 31.6% | -28.88 | -25.3% | -0.025 |
-| mercado × movimiento | ml · pendiente | 59 | 55 | 32-23-0 | 58.2% | +19.80 | +36.0% | — |
-| mercado × movimiento | ml · sin movimiento | 80 | 80 | 31-49-0 | 38.8% | -27.77 | -34.7% | +0.000 |
-| mercado × movimiento | spread · a favor | 86 | 86 | 46-40-0 | 53.5% | +0.82 | +1.0% | +1.593 |
+| mercado × movimiento | ml · pendiente | 55 | 55 | 32-23-0 | 58.2% | +19.80 | +36.0% | — |
+| mercado × movimiento | ml · sin movimiento | 81 | 81 | 31-50-0 | 38.3% | -28.77 | -35.5% | +0.000 |
+| mercado × movimiento | spread · a favor | 87 | 87 | 46-41-0 | 52.9% | -0.18 | -0.2% | +1.598 |
 | mercado × movimiento | spread · en contra | 74 | 74 | 38-36-0 | 51.4% | -1.19 | -1.6% | -1.446 |
-| mercado × movimiento | spread · pendiente | 56 | 52 | 22-30-0 | 42.3% | -9.92 | -19.1% | — |
-| mercado × movimiento | spread · sin movimiento | 171 | 171 | 76-95-0 | 44.4% | -25.41 | -14.9% | +0.000 |
-| mercado × movimiento | total · a favor | 125 | 125 | 74-51-0 | 59.2% | +15.95 | +12.8% | +1.632 |
-| mercado × movimiento | total · en contra | 104 | 104 | 52-52-0 | 50.0% | -4.21 | -4.0% | -1.712 |
-| mercado × movimiento | total · pendiente | 51 | 47 | 19-28-0 | 40.4% | -10.59 | -22.5% | — |
+| mercado × movimiento | spread · pendiente | 52 | 52 | 22-30-0 | 42.3% | -9.92 | -19.1% | — |
+| mercado × movimiento | spread · sin movimiento | 174 | 174 | 78-96-0 | 44.8% | -24.49 | -14.1% | +0.000 |
+| mercado × movimiento | total · a favor | 127 | 127 | 75-52-0 | 59.1% | +15.86 | +12.5% | +1.622 |
+| mercado × movimiento | total · en contra | 106 | 106 | 54-52-0 | 50.9% | -2.40 | -2.3% | -1.698 |
+| mercado × movimiento | total · pendiente | 47 | 47 | 19-28-0 | 40.4% | -10.59 | -22.5% | — |
 | mercado × movimiento | total · sin movimiento | 107 | 107 | 53-54-0 | 49.5% | -5.80 | -5.4% | +0.000 |
 
 ## CLV y movimiento del mercado hacia el modelo
@@ -36,27 +36,27 @@ _% hacia el modelo = picks en que la línea se movió a favor ÷ picks con movim
 
 | Mercado | Con cierre | ▲ a favor | ▼ en contra | % hacia el modelo | p (azar) | CLV medio | IC 95% |
 |---|---|---|---|---|---|---|---|
-| Spread | 331 | 86 | 74 | 53.8% | 0.192 | +0.09 pts | [-0.05, +0.23] |
-| Total | 336 | 125 | 104 | 54.6% | 0.093 | +0.08 pts | [-0.10, +0.25] |
-| ML | 328 | 134 | 114 | 54.0% | 0.114 | +0.13 pp | [-0.20, +0.45] |
-| **Todos** | 995 | 345 | 292 | 54.2% | 0.020 | — | — |
+| Spread | 335 | 87 | 74 | 54.0% | 0.172 | +0.10 pts | [-0.04, +0.23] |
+| Total | 340 | 127 | 106 | 54.5% | 0.095 | +0.08 pts | [-0.09, +0.25] |
+| ML | 332 | 137 | 114 | 54.6% | 0.082 | +0.15 pp | [-0.18, +0.47] |
+| **Todos** | 1007 | 351 | 294 | 54.4% | 0.014 | — | — |
 
 ## Picks
 
 | Fecha | Partido | Mercado | Pick | Línea pick | Cierre | Mercado vs modelo | CLV | Alertas | % público en pick | Resultado | Unidades |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-28 | MIN @ DEN | ML | DEN ML | 63.5% | — | … pendiente | — | — | 82 | pendiente | — |
-| 2026-12-28 | MIN @ DEN | Spread | DEN -4.5 | -4.5 | — | … pendiente | — | — | 65 | pendiente | — |
-| 2026-12-28 | MIN @ DEN | Total | Under 229.5 | 229.5 | — | … pendiente | — | — | 43 | pendiente | — |
-| 2026-12-28 | GS @ PHX | ML | GS ML | 23.2% | — | … pendiente | — | — | 29 | pendiente | — |
-| 2026-12-28 | GS @ PHX | Spread | GS +9.5 | +9.5 | — | … pendiente | — | — | 63 | pendiente | — |
-| 2026-12-28 | GS @ PHX | Total | Over 218.5 | 218.5 | — | … pendiente | — | — | 71 | pendiente | — |
-| 2026-12-28 | CLE @ BOS | ML | CLE ML | 23.4% | — | … pendiente | — | — | 12 | pendiente | — |
-| 2026-12-28 | CLE @ BOS | Spread | BOS -10.5 | -10.5 | — | … pendiente | — | — | 49 | pendiente | — |
-| 2026-12-28 | CLE @ BOS | Total | Over 222.5 | 222.5 | — | … pendiente | — | — | 67 | pendiente | — |
-| 2026-12-28 | NO @ TOR | ML | NO ML | 37.7% | — | … pendiente | — | — | 14 | pendiente | — |
-| 2026-12-28 | NO @ TOR | Spread | NO +4.5 | +4.5 | — | … pendiente | — | — | 50 | pendiente | — |
-| 2026-12-28 | NO @ TOR | Total | Under 223.5 | 223.5 | — | … pendiente | — | — | 40 | pendiente | — |
+| 2026-12-28 | MIN @ DEN | ML | DEN ML | 63.5% | 68.6% | ▲ a favor | +5.09 | — | 83 | ❌ L | -1.00 |
+| 2026-12-28 | MIN @ DEN | Spread | DEN -4.5 | -4.5 | -6.5 | ▲ a favor | +2.00 | OFF_MARKET | 68 | ❌ L | -1.00 |
+| 2026-12-28 | MIN @ DEN | Total | Under 229.5 | 229.5 | 230.5 | ▼ en contra | -1.00 | — | 46 | ✅ W | +0.91 |
+| 2026-12-28 | GS @ PHX | ML | GS ML | 23.2% | 24.3% | ▲ a favor | +1.06 | — | 23 | ❌ L | -1.00 |
+| 2026-12-28 | GS @ PHX | Spread | GS +9.5 | +9.5 | +9.5 | = sin mov. | -0.00 | OFF_MARKET | 47 | ✅ W | +0.96 |
+| 2026-12-28 | GS @ PHX | Total | Over 218.5 | 218.5 | 219.5 | ▲ a favor | +1.00 | OFF_MARKET | 61 | ❌ L | -1.00 |
+| 2026-12-28 | CLE @ BOS | ML | CLE ML | 23.4% | 22.9% | = sin mov. | -0.44 | — | 11 | ❌ L | -1.00 |
+| 2026-12-28 | CLE @ BOS | Spread | BOS -10.5 | -10.5 | -10.5 | = sin mov. | +0.00 | — | 53 | ✅ W | +0.95 |
+| 2026-12-28 | CLE @ BOS | Total | Over 222.5 | 222.5 | 221.5 | ▼ en contra | -1.00 | RLM | 65 | ✅ W | +0.90 |
+| 2026-12-28 | NO @ TOR | ML | NO ML | 37.7% | 39.2% | ▲ a favor | +1.47 | RLM | 16 | ❌ L | -1.00 |
+| 2026-12-28 | NO @ TOR | Spread | NO +4.5 | +4.5 | +4.5 | = sin mov. | -0.00 | RLM | 40 | ❌ L | -1.00 |
+| 2026-12-28 | NO @ TOR | Total | Under 223.5 | 223.5 | 222.5 | ▲ a favor | +1.00 | — | 44 | ✅ W | +0.92 |
 | 2026-12-27 | MEM @ LAL | ML | LAL ML | 54.5% | 53.2% | ▼ en contra | -1.32 | RLM | 79 | ✅ W | +0.76 |
 | 2026-12-27 | MEM @ LAL | Spread | MEM +2.5 | +2.5 | +1.5 | ▲ a favor | +1.00 | OFF_MARKET | 60 | ❌ L | -1.00 |
 | 2026-12-27 | MEM @ LAL | Total | Over 221.5 | 221.5 | 223.5 | ▲ a favor | +2.00 | GRADUAL | 68 | ❌ L | -1.00 |
